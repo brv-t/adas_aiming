@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADAS Aiming — Precision ADAS Calibration Tools</title>
+  <meta name="description" content="Patented ADAS calibration and blind spot alignment tools engineered for collision repair professionals. Made and shipped in the USA." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#032777', dark: '#021A4E', light: '#0B3D91' },
+            steel: { DEFAULT: '#6B7280', light: '#E5E7EB', chrome: '#C0C7D0' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    html { font-family: 'Inter', system-ui, sans-serif; }
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: #C0C7D0;
+      transition: width 0.2s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+    .section-fade {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .section-fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Gallery image fade */
+    .gallery-img {
+      transition: opacity 0.3s ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="bg-white text-navy-dark antialiased" x-data>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav
+    x-data="{ open: false, scrolled: false }"
+    @scroll.window="scrolled = window.scrollY > 20"
+    :class="scrolled ? 'shadow-lg' : ''"
+    class="fixed top-0 left-0 right-0 z-50 bg-navy-dark transition-shadow duration-300"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3 flex-shrink-0">
+          <img src="assets/logo.png" alt="ADAS Aiming" class="h-8 w-auto" />
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#tools" class="nav-link text-white text-sm font-medium uppercase tracking-wide">Tools</a>
+          <a href="#why" class="nav-link text-white text-sm font-medium uppercase tracking-wide">About</a>
+          <a href="#resources" class="nav-link text-white text-sm font-medium uppercase tracking-wide">Resources</a>
+          <a href="#contact" class="nav-link text-white text-sm font-medium uppercase tracking-wide">Contact</a>
+          <a href="#contact" class="ml-4 border border-white text-white text-sm font-semibold uppercase tracking-wide px-5 py-2 rounded-sm hover:bg-white hover:text-navy transition-colors duration-150">
+            Get a Quote
+          </a>
+        </div>
+
+        <!-- Mobile Hamburger -->
+        <button
+          @click="open = !open"
+          class="md:hidden text-white p-2 focus:outline-none"
+          aria-label="Toggle navigation"
+        >
+          <svg x-show="!open" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg x-show="open" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="md:hidden bg-navy-dark border-t border-white/10">
+      <div class="px-4 py-4 flex flex-col gap-4">
+        <a href="#tools" @click="open=false" class="text-white text-sm font-medium uppercase tracking-wide py-2">Tools</a>
+        <a href="#why" @click="open=false" class="text-white text-sm font-medium uppercase tracking-wide py-2">About</a>
+        <a href="#resources" @click="open=false" class="text-white text-sm font-medium uppercase tracking-wide py-2">Resources</a>
+        <a href="#contact" @click="open=false" class="text-white text-sm font-medium uppercase tracking-wide py-2">Contact</a>
+        <a href="#contact" @click="open=false" class="border border-white text-white text-sm font-semibold uppercase tracking-wide px-5 py-3 rounded-sm text-center hover:bg-white hover:text-navy transition-colors duration-150">
+          Get a Quote
+        </a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero" class="relative bg-navy-dark flex items-center pt-16 overflow-hidden">
+    <!-- Subtle background pattern -->
+    <div class="absolute inset-0 opacity-5" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.3) 60px, rgba(255,255,255,0.3) 61px), repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.3) 60px, rgba(255,255,255,0.3) 61px);"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Left: Copy -->
+        <div>
+          <p class="text-steel-chrome text-xs font-bold uppercase tracking-widest mb-6">
+            Pat. #11960024B2 &nbsp;·&nbsp; Made in the USA
+          </p>
+          <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6">
+            Precision Tools.<br />
+            <span class="text-steel-chrome">Built by Techs.</span>
+          </h1>
+          <p class="text-xl text-steel-chrome leading-relaxed mb-10 max-w-lg">
+            Patented ADAS calibration and blind spot alignment tools engineered for collision repair professionals. OEM-accurate. Manual-precision. No software required.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#tools" class="bg-white text-navy font-bold text-sm uppercase tracking-wide px-8 py-4 rounded-sm hover:bg-steel-chrome transition-colors duration-150">
+              Explore Our Tools
+            </a>
+            <a href="#contact" class="border border-white/40 text-white font-semibold text-sm uppercase tracking-wide px-8 py-4 rounded-sm hover:border-white hover:bg-white/10 transition-colors duration-150">
+              Get a Quote
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Hero product image -->
+        <div class="hidden lg:flex justify-center items-center">
+          <div class="relative">
+            <div class="absolute inset-0 bg-navy rounded-full opacity-20 blur-3xl scale-110"></div>
+            <img
+              src="assets/rcp-180-front.jpg"
+              alt="RCP-180 ADAS Calibration Tool"
+              class="relative w-full max-w-sm object-contain drop-shadow-2xl"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 animate-bounce">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       TRUST BAR
+  ============================================================ -->
+  <div id="trust-bar" class="bg-navy py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap justify-center items-center gap-6 md:gap-10">
+
+        <!-- Patent -->
+        <div class="flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-steel-chrome flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-widest">Patented</span>
+        </div>
+
+        <span class="text-steel-chrome hidden md:block">|</span>
+
+        <!-- Made in USA -->
+        <div class="flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-steel-chrome flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6H13.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-widest">Made &amp; Shipped in USA</span>
+        </div>
+
+        <span class="text-steel-chrome hidden md:block">|</span>
+
+        <!-- Lifetime Warranty -->
+        <div class="flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-steel-chrome flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-widest">Free Lifetime Warranty</span>
+        </div>
+
+        <span class="text-steel-chrome hidden md:block">|</span>
+
+        <!-- Tech Support -->
+        <div class="flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-steel-chrome flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-widest">Free Tech Support</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       PRODUCT INTRO STRIP
+  ============================================================ -->
+  <section id="tools" class="bg-white py-10 md:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-xs font-bold uppercase tracking-widest text-navy mb-3">Our Tools</p>
+      <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-4">Patented ADAS Alignment Tools</h2>
+      <p class="text-lg text-steel max-w-2xl mx-auto">
+        Designed from the ground up by gathering input from thousands of OEM dealerships and independent shops — built by and for ADAS technicians. Every tool follows OEM dealer service manual instructions.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       PRODUCT 1: RCP-180
+  ============================================================ -->
+  <section id="rcp-180" class="bg-gray-50 py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+        <!-- Gallery — Left -->
+        <div
+          x-data="{
+            current: 0,
+            images: [
+              { src: 'assets/rcp-180-front.jpg', alt: 'RCP-180 front view' },
+              { src: 'assets/rcp-180-centerline.png', alt: 'RCP-180 centerline guide' },
+              { src: 'assets/rcp-180-driveline.png', alt: 'RCP-180 driveline setup' }
+            ]
+          }"
+          class="relative section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <!-- Main image -->
+          <div class="relative bg-white rounded-sm overflow-hidden shadow-md aspect-[4/5]">
+            <template x-for="(img, i) in images" :key="i">
+              <img
+                :src="img.src"
+                :alt="img.alt"
+                class="absolute inset-0 w-full h-full object-contain p-4 gallery-img"
+                :class="current === i ? 'opacity-100' : 'opacity-0'"
+              />
+            </template>
+
+            <!-- Prev -->
+            <button
+              @click="current = (current - 1 + images.length) % images.length"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors"
+              aria-label="Previous image"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <!-- Next -->
+            <button
+              @click="current = (current + 1) % images.length"
+              class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors"
+              aria-label="Next image"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- Dot indicators -->
+          <div class="flex justify-center gap-2 mt-4">
+            <template x-for="(img, i) in images" :key="i">
+              <button
+                @click="current = i"
+                class="w-2 h-2 rounded-full transition-colors duration-200"
+                :class="current === i ? 'bg-navy' : 'bg-steel-chrome'"
+                :aria-label="'View image ' + (i + 1)"
+              ></button>
+            </template>
+          </div>
+        </div>
+
+        <!-- Copy — Right -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-navy mb-2">Front Radar Calibration</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-2">RCP-180 Flex</h2>
+          <p class="font-mono text-sm text-steel mb-6">ADAS Calibration Tool</p>
+
+          <p class="text-lg text-steel leading-relaxed mb-6">
+            Designed for quick setup using centerline or driveline. Compact, lightweight, and made of solid CNC aluminum — perfect for mobile technicians or workshop use.
+          </p>
+
+          <!-- Features -->
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Lightweight &amp; portable — no designated shop space required</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Centerline and perpendicular frame setup — patent-pending design</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Integrated with OEM service manual instructions</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Works with: Alfa Romeo, Audi, BMW, Chrysler, Dodge, Fiat, Jeep, Nissan, Infiniti, VW</span>
+            </li>
+          </ul>
+
+          <!-- Specs -->
+          <div class="bg-white border border-steel-light rounded-sm p-4 mb-8 font-mono text-sm text-steel">
+            <div class="grid grid-cols-3 gap-4">
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Height</span>38.5″</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Base</span>16″ × 12″</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Weight</span>26.8 lbs</div>
+            </div>
+          </div>
+
+          <!-- Price + CTA -->
+          <div class="flex items-center gap-6 flex-wrap">
+            <div>
+              <span class="text-sm text-steel line-through mr-2">$5,995</span>
+              <span class="text-3xl font-bold text-navy">$3,495</span>
+              <span class="ml-2 inline-block bg-amber-400 text-navy-dark text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded-sm">42% Off</span>
+            </div>
+            <a href="#contact" class="bg-navy text-white text-sm font-semibold uppercase tracking-wide px-6 py-3 rounded-sm hover:bg-navy-dark transition-colors duration-150">
+              Order Now
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       PRODUCT 2: CJP-907
+  ============================================================ -->
+  <section id="cjp-907" class="bg-white py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+        <!-- Copy — Left (reversed) -->
+        <div
+          class="section-fade order-2 lg:order-1"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-navy mb-2">Blind Spot Alignment</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-2">CJP-907</h2>
+          <p class="font-mono text-sm text-steel mb-6">ADAS Blind Spot Measuring &amp; Alignment Tool</p>
+
+          <p class="text-lg text-steel leading-relaxed mb-6">
+            Designed for busy collision and repair shops to quickly measure blind spot sensor horizontal and vertical angles. Built with solid stainless steel and aluminum — engineered to live in the tough automotive shop environment.
+          </p>
+
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Solid stainless steel frame and aluminum construction</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Measures both horizontal and vertical sensor angles</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Guides technicians to factory-spec body panel realignment</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Optional wall hanging unit — saves shop floor space</span>
+            </li>
+          </ul>
+
+          <div class="bg-gray-50 border border-steel-light rounded-sm p-4 mb-8 font-mono text-sm text-steel">
+            <div class="grid grid-cols-3 gap-4">
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Length</span>37.5″</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Width</span>18″</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Weight</span>38 lbs</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-6 flex-wrap">
+            <span class="text-3xl font-bold text-navy">$3,995</span>
+            <a href="#contact" class="bg-navy text-white text-sm font-semibold uppercase tracking-wide px-6 py-3 rounded-sm hover:bg-navy-dark transition-colors duration-150">
+              Order Now
+            </a>
+          </div>
+        </div>
+
+        <!-- Gallery — Right (reversed) -->
+        <div
+          x-data="{
+            current: 0,
+            images: [
+              { src: 'assets/cjp-907-main.jpg', alt: 'CJP-907 main view' },
+              { src: 'assets/cjp-907-side.png', alt: 'CJP-907 side view' },
+              { src: 'assets/cjp-907-back.png', alt: 'CJP-907 back view' }
+            ]
+          }"
+          class="relative section-fade order-1 lg:order-2"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <div class="relative bg-gray-50 rounded-sm overflow-hidden shadow-md aspect-[4/5]">
+            <template x-for="(img, i) in images" :key="i">
+              <img :src="img.src" :alt="img.alt" class="absolute inset-0 w-full h-full object-contain p-4 gallery-img" :class="current === i ? 'opacity-100' : 'opacity-0'" />
+            </template>
+            <button @click="current = (current - 1 + images.length) % images.length" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Previous">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button @click="current = (current + 1) % images.length" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Next">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="flex justify-center gap-2 mt-4">
+            <template x-for="(img, i) in images" :key="i">
+              <button @click="current = i" class="w-2 h-2 rounded-full transition-colors duration-200" :class="current === i ? 'bg-navy' : 'bg-steel-chrome'"></button>
+            </template>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       PRODUCT 3: RCT-90
+  ============================================================ -->
+  <section id="rct-90" class="bg-gray-50 py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+        <!-- Gallery — Left -->
+        <div
+          x-data="{
+            current: 0,
+            images: [
+              { src: 'assets/rct-90-front.jpg', alt: 'RCT-90 front view' },
+              { src: 'assets/rct-90-back.jpg', alt: 'RCT-90 back view' },
+              { src: 'assets/rct-90-left.jpg', alt: 'RCT-90 left view' },
+              { src: 'assets/rct-90-alt.jpg', alt: 'RCT-90 alternate view' }
+            ]
+          }"
+          class="relative section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <div class="relative bg-white rounded-sm overflow-hidden shadow-md aspect-[4/5]">
+            <template x-for="(img, i) in images" :key="i">
+              <img :src="img.src" :alt="img.alt" class="absolute inset-0 w-full h-full object-contain p-4 gallery-img" :class="current === i ? 'opacity-100' : 'opacity-0'" />
+            </template>
+            <button @click="current = (current - 1 + images.length) % images.length" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Previous">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button @click="current = (current + 1) % images.length" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Next">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="flex justify-center gap-2 mt-4">
+            <template x-for="(img, i) in images" :key="i">
+              <button @click="current = i" class="w-2 h-2 rounded-full transition-colors duration-200" :class="current === i ? 'bg-navy' : 'bg-steel-chrome'"></button>
+            </template>
+          </div>
+        </div>
+
+        <!-- Copy — Right -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-navy mb-2">Front Radar &amp; Blind Spot</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-2">RCT-90 Flex</h2>
+          <p class="font-mono text-sm text-steel mb-6">ADAS Calibration Tool</p>
+
+          <p class="text-lg text-steel leading-relaxed mb-6">
+            Perfect triangle with a solid aluminum design. Includes two interchangeable triangles — standard and a larger one for newer Hyundai, Kia, and Genesis models. Designed for any service bay or mobile technician.
+          </p>
+
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Two interchangeable cones — fits standard and oversized models</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Works with all OEM service manual front radar and blind spot systems</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Compatible with Toyota, Mazda, Lexus, Hyundai, Kia, Genesis, Subaru, Honda, Acura</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Industry-leading measurement accuracy — lifetime warranty</span>
+            </li>
+          </ul>
+
+          <div class="bg-white border border-steel-light rounded-sm p-4 mb-8 font-mono text-sm text-steel">
+            <div class="grid grid-cols-3 gap-4">
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Height</span>49.25″</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Base</span>7′ × 12′</div>
+              <div><span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Weight</span>6.2 lbs</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-6 flex-wrap">
+            <span class="text-3xl font-bold text-navy">$1,789</span>
+            <a href="#contact" class="bg-navy text-white text-sm font-semibold uppercase tracking-wide px-6 py-3 rounded-sm hover:bg-navy-dark transition-colors duration-150">
+              Order Now
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       PRODUCT 4: CJM-908
+  ============================================================ -->
+  <section id="cjm-908" class="bg-white py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+        <!-- Copy — Left (reversed) -->
+        <div
+          class="section-fade order-2 lg:order-1"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-navy mb-2">Mobile Blind Spot Setup</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-2">CJM-908</h2>
+          <p class="font-mono text-sm text-steel mb-6">ADAS Blind Spot Measuring &amp; Alignment Tool</p>
+
+          <p class="text-lg text-steel leading-relaxed mb-6">
+            Designed for mobile technicians to quickly set up, measure, and align blind spot sensors before performing dynamic or static calibration. The Mat Blind Spot Measuring &amp; Alignment Jig delivers accurate centerline setup anywhere.
+          </p>
+
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Mat Blind Spot Measuring &amp; Alignment Jig — patented design</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Simple centerline setup — no permanent installation required</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Includes digital protractor, inclinometer, plumb bob, carry case</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-base text-gray-700">Works before dynamic or static calibration — pre-calibration accuracy</span>
+            </li>
+          </ul>
+
+          <div class="bg-gray-50 border border-steel-light rounded-sm p-4 mb-8 font-mono text-sm text-steel">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Mat Size</span>
+                56″ × 18″ × 7.5″
+              </div>
+              <div>
+                <span class="text-xs uppercase tracking-wide block text-steel/70 mb-1">Case + Weight</span>
+                50″ × 10.5″ / 12 lbs
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-6 flex-wrap">
+            <span class="text-3xl font-bold text-navy">$2,195</span>
+            <a href="#contact" class="bg-navy text-white text-sm font-semibold uppercase tracking-wide px-6 py-3 rounded-sm hover:bg-navy-dark transition-colors duration-150">
+              Order Now
+            </a>
+          </div>
+        </div>
+
+        <!-- Gallery — Right (reversed) -->
+        <div
+          x-data="{
+            current: 0,
+            images: [
+              { src: 'assets/cjm-908-main.jpg', alt: 'CJM-908 main view' },
+              { src: 'assets/cjm-908-protractor.png', alt: 'CJM-908 with protractor' },
+              { src: 'assets/cjm-908-mat.png', alt: 'CJM-908 mat layout' }
+            ]
+          }"
+          class="relative section-fade order-1 lg:order-2"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <div class="relative bg-gray-50 rounded-sm overflow-hidden shadow-md aspect-[4/5]">
+            <template x-for="(img, i) in images" :key="i">
+              <img :src="img.src" :alt="img.alt" class="absolute inset-0 w-full h-full object-contain p-4 gallery-img" :class="current === i ? 'opacity-100' : 'opacity-0'" />
+            </template>
+            <button @click="current = (current - 1 + images.length) % images.length" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Previous">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button @click="current = (current + 1) % images.length" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-navy hover:bg-white transition-colors" aria-label="Next">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="flex justify-center gap-2 mt-4">
+            <template x-for="(img, i) in images" :key="i">
+              <button @click="current = i" class="w-2 h-2 rounded-full transition-colors duration-200" :class="current === i ? 'bg-navy' : 'bg-steel-chrome'"></button>
+            </template>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       WHY ADAS AIMING — Brand Story
+  ============================================================ -->
+  <section id="why" class="bg-navy-dark py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Image -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <img src="assets/about-hero.jpg" alt="ADAS technician using precision alignment tool in a shop" class="w-full rounded-sm shadow-2xl object-cover aspect-[4/3]" />
+        </div>
+
+        <!-- Copy -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-steel-chrome mb-4">Our Approach</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Built by Techs.<br/>For Techs.</h2>
+          <div class="space-y-4 text-steel-chrome text-lg leading-relaxed">
+            <p>
+              ADAS Aiming tools are designed from the ground up — not by corporate engineers, but by gathering input from thousands of OEM dealerships and independent shops. Every design decision starts with one question: what does the technician actually need?
+            </p>
+            <p>
+              Our manual precision approach follows OEM dealer service manual instructions exactly. No screens prompting you through steps. No software subscriptions. No AI making judgment calls on a calibration your customers' families will trust with their lives.
+            </p>
+            <p class="text-white font-semibold">
+              Precision tools. Proven process. Human expertise.
+            </p>
+          </div>
+
+          <!-- Value props -->
+          <div class="grid grid-cols-2 gap-6 mt-10">
+            <div>
+              <div class="text-3xl font-extrabold text-white mb-1">Pat.</div>
+              <div class="text-xs uppercase tracking-widest text-steel-chrome">#11960024B2</div>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-white mb-1">4</div>
+              <div class="text-xs uppercase tracking-widest text-steel-chrome">Patented Tools</div>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-white mb-1">USA</div>
+              <div class="text-xs uppercase tracking-widest text-steel-chrome">Made &amp; Shipped</div>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-white mb-1">∞</div>
+              <div class="text-xs uppercase tracking-widest text-steel-chrome">Warranty &amp; Support</div>
+            </div>
+          </div>
+
+          <div class="mt-10">
+            <a href="#contact" class="inline-block border border-white text-white text-sm font-semibold uppercase tracking-wide px-8 py-4 rounded-sm hover:bg-white hover:text-navy-dark transition-colors duration-150">
+              Get in Touch
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       REVIEWS
+  ============================================================ -->
+  <section id="reviews" class="bg-white py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div
+        class="text-center mb-8 section-fade"
+        x-init="
+          const observer = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+          }, { threshold: 0.15 });
+          observer.observe($el);
+        "
+      >
+        <p class="text-xs font-bold uppercase tracking-widest text-navy mb-3">What Shops Say</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-navy-dark">From the Shop Floor</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <!-- Review 1 -->
+        <div
+          class="relative bg-gray-50 border border-steel-light rounded-sm p-8 section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <div class="text-8xl font-serif leading-none text-navy opacity-10 absolute top-4 left-6 select-none">"</div>
+          <p class="text-lg text-gray-700 italic leading-relaxed mb-6 relative z-10">
+            Fantastic tool that makes the job easier. You can count on the angles being correct, getting the job done right the first time. I recommend this tool to all shops who deal with this type of repair.
+          </p>
+          <div>
+            <p class="font-bold text-navy-dark">Brian Nichols</p>
+            <p class="text-sm text-steel">Cascade Collisions</p>
+          </div>
+        </div>
+
+        <!-- Review 2 -->
+        <div
+          class="relative bg-gray-50 border border-steel-light rounded-sm p-8 section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <div class="text-8xl font-serif leading-none text-navy opacity-10 absolute top-4 left-6 select-none">"</div>
+          <p class="text-lg text-gray-700 italic leading-relaxed mb-6 relative z-10">
+            Thank you for the CJP-907. It is working very well and has made measuring the blind spot angle and getting the correct alignment so much easier and more precise.
+          </p>
+          <div>
+            <p class="font-bold text-navy-dark">Kfir Roth</p>
+            <p class="text-sm text-steel">Verified Customer</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       RESOURCES
+  ============================================================ -->
+  <section id="resources" class="bg-gray-50 py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div
+        class="text-center mb-8 section-fade"
+        x-init="
+          const observer = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+          }, { threshold: 0.15 });
+          observer.observe($el);
+        "
+      >
+        <p class="text-xs font-bold uppercase tracking-widest text-navy mb-3">Documentation</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-4">Resources</h2>
+        <p class="text-lg text-steel max-w-xl mx-auto">Documentation to support your ADAS calibration business, including suggested service pricing and factory specifications.</p>
+      </div>
+
+      <div
+        class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto section-fade"
+        x-init="
+          const observer = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+          }, { threshold: 0.15 });
+          observer.observe($el);
+        "
+      >
+        <!-- PDF Download -->
+        <a
+          href="https://www.adasaiming.com/_files/ugd/b6c21f_2e88ff12760242bea575b5176517093a.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-start gap-5 bg-white border border-steel-light rounded-sm p-6 hover:border-navy hover:shadow-md transition-all duration-200"
+        >
+          <div class="w-12 h-12 bg-navy/10 rounded-sm flex items-center justify-center flex-shrink-0 group-hover:bg-navy transition-colors duration-200">
+            <svg class="w-6 h-6 text-navy group-hover:text-white transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy-dark mb-1">Suggested Service Prices</h3>
+            <p class="text-sm text-steel">Recommended pricing guide for ADAS BSM alignment services — including R&amp;I, measurement, and adjustment estimates.</p>
+            <span class="inline-block mt-3 text-xs font-bold uppercase tracking-wide text-navy">Download PDF →</span>
+          </div>
+        </a>
+
+        <!-- Contact for factory specs -->
+        <a
+          href="#contact"
+          class="group flex items-start gap-5 bg-white border border-steel-light rounded-sm p-6 hover:border-navy hover:shadow-md transition-all duration-200"
+        >
+          <div class="w-12 h-12 bg-navy/10 rounded-sm flex items-center justify-center flex-shrink-0 group-hover:bg-navy transition-colors duration-200">
+            <svg class="w-6 h-6 text-navy group-hover:text-white transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy-dark mb-1">Factory Specifications</h3>
+            <p class="text-sm text-steel">OEM factory specification data for blind spot sensor alignment. Contact us to access vehicle-specific specs.</p>
+            <span class="inline-block mt-3 text-xs font-bold uppercase tracking-wide text-navy">Request Access →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       CONTACT
+  ============================================================ -->
+  <section id="contact" class="bg-white py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+        <!-- Left: Info -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-navy mb-3">Let's Connect</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-navy-dark mb-6">Contact Us</h2>
+          <p class="text-lg text-steel mb-10">
+            Reach out for pricing, volume orders, international quotes, or any technical questions. Our team responds fast.
+          </p>
+
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 bg-navy/10 rounded-sm flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-steel mb-1">Email</p>
+                <a href="mailto:sales@adasaiming.com" class="text-navy-dark font-semibold hover:text-navy">sales@adasaiming.com</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 bg-navy/10 rounded-sm flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-steel mb-1">Phone</p>
+                <a href="tel:+12396897880" class="text-navy-dark font-semibold hover:text-navy">+1 (239) 689-7880</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 bg-navy/10 rounded-sm flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-steel mb-1">Address</p>
+                <p class="text-navy-dark font-semibold">413 NE Van Loon Ln<br/>Cape Coral, FL 33909</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social -->
+          <div class="mt-10 flex items-center gap-4">
+            <a href="https://www.youtube.com/@adasaiming" target="_blank" rel="noopener noreferrer" class="w-10 h-10 border border-steel-light rounded-sm flex items-center justify-center text-steel hover:border-navy hover:text-navy transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/adasaiming" target="_blank" rel="noopener noreferrer" class="w-10 h-10 border border-steel-light rounded-sm flex items-center justify-center text-steel hover:border-navy hover:text-navy transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div
+          class="section-fade"
+          x-init="
+            const observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) { $el.classList.add('visible'); observer.disconnect(); }
+            }, { threshold: 0.15 });
+            observer.observe($el);
+          "
+          style="transition-delay: 0.15s"
+        >
+          <form
+            x-data="{ submitted: false, loading: false }"
+            @submit.prevent="
+              loading = true;
+              setTimeout(() => { submitted = true; loading = false; }, 800);
+            "
+            class="bg-gray-50 border border-steel-light rounded-sm p-8 space-y-6"
+          >
+            <div x-show="!submitted">
+              <div class="grid sm:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">First Name</label>
+                  <input type="text" name="first_name" required class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white" placeholder="John" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">Last Name</label>
+                  <input type="text" name="last_name" class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white" placeholder="Smith" />
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">Email <span class="text-red-500">*</span></label>
+                  <input type="email" name="email" required class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white" placeholder="you@shop.com" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">Phone</label>
+                  <input type="tel" name="phone" class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white" placeholder="(555) 555-5555" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">Company</label>
+                <input type="text" name="company" class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white" placeholder="Cascade Collisions" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wide text-navy-dark mb-2">Message</label>
+                <textarea name="message" rows="4" class="w-full border border-steel-light rounded-sm px-4 py-3 text-navy-dark text-sm focus:outline-none focus:border-navy transition-colors bg-white resize-none" placeholder="Tell us what you need..."></textarea>
+              </div>
+              <button
+                type="submit"
+                :disabled="loading"
+                class="w-full bg-navy text-white text-sm font-bold uppercase tracking-wide py-4 rounded-sm hover:bg-navy-dark transition-colors duration-150 disabled:opacity-60"
+              >
+                <span x-show="!loading">Send Message</span>
+                <span x-show="loading" x-cloak>Sending...</span>
+              </button>
+            </div>
+
+            <!-- Success state -->
+            <div x-show="submitted" x-cloak class="text-center py-8">
+              <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <h3 class="text-xl font-bold text-navy-dark mb-2">Message Sent</h3>
+              <p class="text-steel">Thanks for reaching out. We'll be in touch shortly.</p>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="bg-navy-dark pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Main footer grid -->
+      <div class="grid md:grid-cols-3 gap-12 pb-12 border-b border-white/10">
+
+        <!-- Brand -->
+        <div>
+          <img src="assets/logo.png" alt="ADAS Aiming" class="h-8 w-auto mb-4 brightness-0 invert" />
+          <p class="text-steel-chrome text-sm leading-relaxed">
+            Precision ADAS calibration and blind spot alignment tools — designed by technicians, for technicians.
+          </p>
+          <div class="flex gap-3 mt-6">
+            <a href="https://www.youtube.com/@adasaiming" target="_blank" rel="noopener noreferrer" class="w-9 h-9 border border-white/20 rounded-sm flex items-center justify-center text-steel-chrome hover:border-white hover:text-white transition-colors">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/adasaiming" target="_blank" rel="noopener noreferrer" class="w-9 h-9 border border-white/20 rounded-sm flex items-center justify-center text-steel-chrome hover:border-white hover:text-white transition-colors">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div>
+          <h3 class="text-white text-xs font-bold uppercase tracking-widest mb-5">Navigation</h3>
+          <ul class="space-y-3">
+            <li><a href="#tools" class="text-steel-chrome text-sm hover:text-white transition-colors">ADAS Tools</a></li>
+            <li><a href="#rcp-180" class="text-steel-chrome text-sm hover:text-white transition-colors">RCP-180 — $3,495</a></li>
+            <li><a href="#cjp-907" class="text-steel-chrome text-sm hover:text-white transition-colors">CJP-907 — $3,995</a></li>
+            <li><a href="#rct-90" class="text-steel-chrome text-sm hover:text-white transition-colors">RCT-90 — $1,789</a></li>
+            <li><a href="#cjm-908" class="text-steel-chrome text-sm hover:text-white transition-colors">CJM-908 — $2,195</a></li>
+            <li><a href="#resources" class="text-steel-chrome text-sm hover:text-white transition-colors">Resources</a></li>
+            <li><a href="#contact" class="text-steel-chrome text-sm hover:text-white transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h3 class="text-white text-xs font-bold uppercase tracking-widest mb-5">Contact</h3>
+          <div class="space-y-3">
+            <p class="text-steel-chrome text-sm">
+              <a href="mailto:sales@adasaiming.com" class="hover:text-white transition-colors">sales@adasaiming.com</a>
+            </p>
+            <p class="text-steel-chrome text-sm">
+              <a href="tel:+12396897880" class="hover:text-white transition-colors">+1 (239) 689-7880</a>
+            </p>
+            <p class="text-steel-chrome text-sm">
+              413 NE Van Loon Ln<br/>Cape Coral, FL 33909
+            </p>
+          </div>
+          <div class="mt-6">
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-steel-chrome border border-white/20 px-3 py-1 rounded-sm">
+              Pat. #11960024B2
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-steel-chrome text-xs">© 2025 ADAS Aiming. All rights reserved.</p>
+        <p class="text-steel-chrome text-xs">Made &amp; Shipped in the USA 🇺🇸</p>
+      </div>
+
+    </div>
+  </footer>
+
+</body>
+</html>
